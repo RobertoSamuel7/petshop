@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 
 from app.database import obter_sessao
 from app.models import Cliente, Loja
@@ -27,3 +28,8 @@ def cadastrar_cliente(loja_id: int, dados: ClienteCriar, sessao: Sessao):
         raise HTTPException(409, 'CPF já cadastrado nesta loja.')
 
     return cliente
+
+@router.get("", response_model=list[ClienteLer])
+def listar_clientes(loja_id: int, sessao: Sessao):
+    consulta = select(Cliente).where(Cliente.loja_id == loja_id).order_by(Cliente.nome)
+    return sessao.scalars(consulta).all()
