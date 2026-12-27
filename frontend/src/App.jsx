@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 
+function formatarTelefone(telefone) {
+  return telefone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3")
+}
+
 function App() {
   const [clientes, setClientes] = useState([])
   const [erro, setErro] = useState("")
@@ -53,14 +57,25 @@ async function cadastrar(evento) {
         <input name="cpf" placeholder="CPF (opcional)" />
         <button>Cadastrar</button>
       </form>
-      {erro && <p>{erro}</p>}
-      <ul>
-        {clientes.map((cliente) => (
-          <li key={cliente.id}>
-            {cliente.nome} - {cliente.telefone}
-          </li>
-        ))}
-      </ul>
+      {erro && <p className="erro">{erro}</p>}
+            <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Telefone</th>
+            <th>Cliente desde</th>
+          </tr>
+        </thead>
+        <tbody>
+          {clientes.map((cliente) => (
+            <tr key={cliente.id}>
+              <td>{cliente.nome}</td>
+              <td>{formatarTelefone(cliente.telefone)}</td>
+              <td>{new Date(cliente.criado_em).toLocaleDateString("pt-BR")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </main>
   )
 }

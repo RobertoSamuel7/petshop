@@ -22,6 +22,8 @@ class ClienteCriar(BaseModel):
     @field_validator('cpf')
     @classmethod
     def validar_cpf(cls, valor):
+        if not valor:
+            return None
         numeros = re.sub(r"[^0-9]", "", valor)
         if len(numeros) != 11 or numeros == numeros[0] * 11:
             raise ValueError("CPF inválido")
