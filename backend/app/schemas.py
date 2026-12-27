@@ -1,6 +1,8 @@
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict, Field, PastDate
+from pydantic import BaseModel, ConfigDict, Field, PastDate, field_validator
+
+import re
 
 class ClienteCriar(BaseModel):
     nome: str = Field(min_length=1)
@@ -9,9 +11,38 @@ class ClienteCriar(BaseModel):
     email: str | None = None
     data_nascimento: PastDate | None = Field(default=None, examples=['1990-05-20'])
 
-class ClienteLer(ClienteCriar):
+    @field_validator('telefone')
+    @classmethod
+    def validar_telefone(cls, valor):
+        numeros = re.sub(r"[^0-9]", "", valor)
+        if not re.fullmatch(r"[1-9][1-9](9[0-9]{8}|[2-5][0-9]{7})", numeros):
+            raise ValueError('Telefone inválido')
+        return numeros
+
+    @field_validator('cpf')
+    @classmethod
+    def validar_cpf(cls, valor):
+        numeros = re.sub(r"[^0-9]", "", valor)
+        if len(numeros) != 11 or numeros == numeros[0] * 11:
+            raise ValueError("CPF inválido")
+        for tamanho in (9, 10):
+            pesos = range(tamanho + 1, 1, -1)
+            soma = sum(int(n) * peso for n, peso in zip(numeros, pesos))
+            if soma * 10 % 11 % 10 != int(numeros[tamanho]):
+                raise ValueError('CPF inválido')
+
+        return numeros
+
+
+class ClienteLer(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     loja_id: int
+    nome: str
+    telefone: str
+    cpf: str | None
+    email: str | None
+    data_nascimento: date | None
     criado_em: datetime
+
