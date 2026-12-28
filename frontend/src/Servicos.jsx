@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import Precos from "./Precos"
 
 const ENDERECO = "/lojas/1/servicos"
 const RECURSOS = { banheira: "Banheira", mesa_tosa: "Mesa de tosa" }
@@ -6,6 +7,7 @@ const RECURSOS = { banheira: "Banheira", mesa_tosa: "Mesa de tosa" }
 function Servicos() {
   const [servicos, setServicos] = useState([])
   const [erro, setErro] = useState("")
+  const [selecionado, setSelecionado] = useState(null)
 
   useEffect(() => {
     async function buscarServicos() {
@@ -94,7 +96,11 @@ function Servicos() {
         <tbody>
           {servicos.map((servico) => (
             <tr key={servico.id}>
-              <td>{servico.nome}</td>
+            <td>
+                <button className="link" onClick={() => setSelecionado(servico)}>
+                  {servico.nome}
+                </button>
+             </td>
               <td>{RECURSOS[servico.tipo_recurso] ?? "Nada"}</td>
               <td>{servico.limpeza_min} min</td>
               <td>{servico.ativo ? "Ativo" : "Inativo"}</td>
@@ -107,6 +113,7 @@ function Servicos() {
           ))}
         </tbody>
       </table>
+        {selecionado && <Precos key={selecionado.id} servico={selecionado} />}
     </main>
   )
 }
