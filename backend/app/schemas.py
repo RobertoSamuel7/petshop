@@ -2,6 +2,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, PastDate, field_validator
 from typing import Literal
+from decimal import Decimal
 
 import re
 
@@ -86,3 +87,20 @@ class ServicoLer(BaseModel):
     tipo_recurso: str | None
     limpeza_min: int
     ativo: bool
+
+
+class PrecoCriar(BaseModel):
+    especie: Literal['cao', 'gato']
+    porte: Literal['pequeno', 'medio', 'grande']
+    duracao_min: int = Field(gt=0)
+    preco: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+
+class PrecoLer(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    servico_id: int
+    especie: str
+    porte: str
+    duracao_min: int
+    preco: Decimal
