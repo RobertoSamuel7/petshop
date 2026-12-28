@@ -1,6 +1,7 @@
 from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, PastDate, field_validator
+from typing import Literal
 
 import re
 
@@ -48,3 +49,25 @@ class ClienteLer(BaseModel):
     data_nascimento: date | None
     criado_em: datetime
 
+class PetCriar(BaseModel):
+    nome: str = Field(min_length=1)
+    especie: Literal['cao', 'gato']
+    porte: Literal['grande', 'medio', 'pequeno']
+    raca: str | None = None
+    data_nascimento: PastDate | None = Field(default=None, examples=['2022-03-10'])
+    nascimento_estimado: bool = False
+    observacoes: str | None = None
+
+class PetLer(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    cliente_id: int
+    nome: str
+    especie: str
+    porte: str
+    raca: str | None
+    data_nascimento: date | None
+    nascimento_estimado: bool
+    observacoes: str | None
+    situacao: str
