@@ -42,3 +42,18 @@ th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid #e1e8e5;
 th { font-size: 14px; color: #55665f; }
 
 .erro { padding: 11px 14px; color: #8f1d1d; background: #fbe6e6; border-radius: 8px; }
+
+select {
+  flex: 1 1 130px;
+  padding: 11px 12px;
+  font: inherit;
+  border: 1px solid #b9c7c1;
+  border-radius: 8px;
+  background: white;
+}
+
+section { margin-top: 36px; }
+
+.link { padding: 0; color: #1f6f5c; background: none; }
+
+.link:hover { background: none; text-decoration: underline; }

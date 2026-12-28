@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import Pets from "./pets";
+
 function formatarTelefone(telefone) {
   return telefone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3")
 }
@@ -7,6 +9,7 @@ function formatarTelefone(telefone) {
 function App() {
   const [clientes, setClientes] = useState([])
   const [erro, setErro] = useState("")
+  const [selecionado, setSelecionado] = useState(null)
 
   useEffect(() =>{
     async function buscarClientes() {
@@ -69,13 +72,18 @@ async function cadastrar(evento) {
         <tbody>
           {clientes.map((cliente) => (
             <tr key={cliente.id}>
-              <td>{cliente.nome}</td>
+              <td>
+                <button className='link' onClick={() => setSelecionado(cliente)}>
+                  {cliente.nome}
+                </button>
+              </td>
               <td>{formatarTelefone(cliente.telefone)}</td>
               <td>{new Date(cliente.criado_em).toLocaleDateString("pt-BR")}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      {selecionado && <Pets key={selecionado.id} cliente={selecionado} />}
     </main>
   )
 }
