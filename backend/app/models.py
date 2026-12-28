@@ -71,3 +71,52 @@ class Pet(Base):
     situacao: Mapped[str] = mapped_column(Text, server_default='ativo')
     situacao_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+class Servico(Base):
+    __tablename__ = 'servico'
+    __table_args__ = (
+        UniqueConstraint('loja_id', 'nome', name='uq_servico_loja_nome'),
+        UniqueConstraint('loja_id', 'id', name='uq_servico_loja_id'),
+        CheckConstraint('limpeza_min >= 0', name='ck_servico_limpeza'),
+        CheckConstraint(
+            "tipo_recurso IN ('banheira', 'mesa_tosa')",
+            name='ck_servico_tipo_recurso',
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loja_id: Mapped[int] = mapped_column(ForeignKey('loja.id'))
+    nome: Mapped[str] = mapped_column(Text)
+    tipo_recurso: Mapped[str | None] = mapped_column(Text)
+    limpeza_min: Mapped[int] = mapped_column(server_default="10")
+    ativo: Mapped[bool] = mapped_column(server_default="true")
+    criado_em: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+class ServicoPreco(Base):
+    __tablename__ = 'servico_preco'
+    __table_args__ = (
+        ForeignKeyConstraint(
+                ['loja_id', 'servico_id'],
+                ['servico.loja_id', 'servico.id'],
+                name='fk_servico_preco_servico'
+            ),
+        UniqueConstraint('servico_id', 'especie', 'porte', name='uq_servico_preco'),
+        CheckConstraint("especie IN ('cao', 'gato')", name='ck_servico_preco_especie'),
+        CheckConstraint("porte IN ('grande', 'medio', 'pequeno')", name='ck_servico_preco_porte'),
+        CheckConstraint(
+            'duracao_min > 0', name='ck_servico_preco_duracao'
+        ),
+        CheckConstraint(
+            'preco >= 0', name='ck_servico_preco_valor'
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loja_id: Mapped[int] = mapped_column()
+    servico_id: Mapped[int] = mapped_column()
+    especie: Mapped[str] = mapped_column(Text)
+    porte: Mapped[str] = mapped_column(Text)
+    duracao_min: Mapped[int] = mapped_column()
+    preco: Mapped[Decimal] = mapped_column(Numeric(10, 2))
