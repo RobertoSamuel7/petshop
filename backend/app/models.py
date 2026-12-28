@@ -120,3 +120,6 @@ class ServicoPreco(Base):
     porte: Mapped[str] = mapped_column(Text)
     duracao_min: Mapped[int] = mapped_column()
     preco: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+
+class Funcionario(Base):
+    pass
