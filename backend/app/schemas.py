@@ -71,3 +71,18 @@ class PetLer(BaseModel):
     nascimento_estimado: bool
     observacoes: str | None
     situacao: str
+
+
+class ServicoCriar(BaseModel):
+    nome: str = Field(min_length=1)
+    tipo_recurso: Literal['banheira', 'mesa_tosa'] | None = None
+    limpeza_min: int = Field(default=10, ge=0)
+
+class ServicoLer(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    nome: str
+    tipo_recurso: str | None
+    limpeza_min: int
+    ativo: bool
