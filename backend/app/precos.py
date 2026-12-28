@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.database import obter_sessao
 from app.models import Servico, ServicoPreco
-from app.schemas import PrecoLer, PrecoCriar
+from app.schemas import PrecoLer, PrecoCriar, PrecoAlterar
 
 router = APIRouter(prefix='/lojas/{loja_id}/servicos/{servico_id}/precos', tags=['precos'])
 
@@ -41,3 +41,16 @@ def listar_precos(loja_id: int, servico_id: int, sessao: Sessao):
         .order_by(ServicoPreco.especie, ServicoPreco.porte)
     )
     return sessao.scalars(consulta).all()
+
+@router.patch("/{preco_id}", response_model=PrecoLer)
+def alterar_preco(
+    loja_id: int, servico_id: int, preco_id: int, dados: PrecoAlterar, sessao: Sessao):
+        preco = sessao.get(ServicoPreco, preco_id)
+        if preco is None or preco.loja_id != loja_id or preco.servico_id != servico_id:
+             raise HTTPException(404, 'Preço não encontrado')
+
+        for campo, valor in dados.model_dump(exclude_none=True).items():
+             setattr(preco, campo, valor)
+
+        sessao.commit()
+        return preco

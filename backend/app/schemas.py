@@ -104,3 +104,11 @@ class PrecoLer(BaseModel):
     porte: str
     duracao_min: int
     preco: Decimal
+
+class PrecoAlterar(BaseModel):
+    duracao_min: int | None = Field(default=None, gt=0)
+    preco: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+
+class ServicoAlterar(BaseModel):
+    limpeza_min: int | None = Field(default=None, ge=0)
+    ativo: bool | None = None
