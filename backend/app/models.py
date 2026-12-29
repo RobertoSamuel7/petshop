@@ -121,5 +121,50 @@ class ServicoPreco(Base):
     duracao_min: Mapped[int] = mapped_column()
     preco: Mapped[Decimal] = mapped_column(Numeric(10, 2))
 
+
 class Funcionario(Base):
-    pass
+    __tablename__ = 'funcionario'
+    __table_args__ = (
+        UniqueConstraint('loja_id', 'id', name='uq_funcionario_loja_id'),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loja_id: Mapped[int] = mapped_column(ForeignKey('loja.id'))
+    nome: Mapped[str] = mapped_column(Text)
+    ativo: Mapped[bool] = mapped_column(server_default='true')
+    criado_em: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+class Recurso(Base):
+    __tablename__ = 'recurso'
+    __table_args__ = (
+        UniqueConstraint('loja_id', 'nome', name='uq_recurso_loja_nome'),
+        UniqueConstraint('loja_id', 'id', name='uq_recurso_loja_id'),
+        CheckConstraint("tipo IN ('banheira', 'mesa_tosa')", name='ck_recurso_tipo'),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loja_id: Mapped[int] = mapped_column(ForeignKey('loja.id'))
+    nome: Mapped[str] = mapped_column(Text)
+    ativo: Mapped[bool] = mapped_column(server_default='true')
+    tipo: Mapped[str] = mapped_column(Text)
+
+class FuncionarioServico(Base):
+    __tablename__ = 'funcionario_servico'
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ['loja_id', 'servico_id'],
+            ['servico.loja_id', 'servico.id'],
+            name='fk_funcionario_servico_servico'
+        ),
+        ForeignKeyConstraint(
+            ['loja_id', 'funcionario_id'],
+            ['funcionario.loja_id', 'funcionario.id'],
+            name='fk_funcionario_servico_funcionario'
+        ),
+    )
+
+    funcionario_id: Mapped[int] = mapped_column(primary_key=True)
+    servico_id: Mapped[int] = mapped_column(primary_key=True)
+    loja_id: Mapped[int] = mapped_column()
