@@ -1,4 +1,4 @@
-from datetime import datetime, date
+from datetime import datetime, date, time
 from decimal import Decimal
 
 from sqlalchemy import CheckConstraint, DateTime, Text, UniqueConstraint, func, ForeignKey, Numeric, ForeignKeyConstraint
@@ -168,3 +168,45 @@ class FuncionarioServico(Base):
     funcionario_id: Mapped[int] = mapped_column(primary_key=True)
     servico_id: Mapped[int] = mapped_column(primary_key=True)
     loja_id: Mapped[int] = mapped_column()
+
+class Turno(Base):
+    __tablename__ = 'turno'
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ['loja_id', 'funcionario_id'],
+            ['funcionario.loja_id', 'funcionario.id'],
+            name='fk_turno_funcionario'
+        ),
+        CheckConstraint("dia_semana BETWEEN 0 AND 6", name="ck_turno_dia_semana"),
+        CheckConstraint("fim > inicio", name="ck_turno_horario"),
+        UniqueConstraint('funcionario_id', 'dia_semana', 'inicio', name='uq_turno_funcionario_dia_inicio')
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loja_id: Mapped[int] = mapped_column()
+    funcionario_id: Mapped[int] = mapped_column()
+    dia_semana: Mapped[int] = mapped_column()
+    inicio: Mapped[time] = mapped_column()
+    fim: Mapped[time] = mapped_column()
+
+class Bloqueio(Base):
+    __tablename__ = 'bloqueio'
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ['loja_id', 'funcionario_id'],
+            ['funcionario.loja_id', 'funcionario.id'],
+            name='fk_bloqueio_funcionario'
+        ),
+        CheckConstraint("fim > inicio", name="ck_bloqueio_periodo"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loja_id: Mapped[int] = mapped_column(ForeignKey('loja.id'))
+    funcionario_id: Mapped[int | None] = mapped_column()
+    inicio: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True)
+    )
+    fim: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True)
+    )
+    motivo: Mapped[str | None] = mapped_column(Text)
